@@ -21,6 +21,31 @@ label {
   min-width: 0; // a fieldset defaults to min-content, which breaks CSS grid children
 }
 
+// A group of fields under a heading (`Field.section`) — the sandbox form and
+// every generated form draw the same markup. Tokens only: this ships under
+// somebody else's brand.
+.form-section {
+  margin: 8px 0 18px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+
+  + .form-section { margin-top: 4px; }
+}
+
+.form-section-title {
+  float: none;
+  width: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
 .migratis-field {
   padding: 0;
   margin-bottom: 18px;
