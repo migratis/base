@@ -58,6 +58,30 @@ export function relationLabels(value, options = []) {
 }
 
 /**
+ * The label an option list gives a stored value, or `undefined` when there is
+ * no list or the value is not on it.
+ *
+ * The config's `options` come first — they carry the label in the
+ * application's language, and they are the only list a `string` rendered as a
+ * select has — then the field row's own `choices`. Values are compared as
+ * text, since a JSON round trip turns `7` into `"7"` on one side only. A value
+ * outside the list is the caller's to show as stored: dropping it would read as
+ * "no value".
+ */
+export function optionLabel(field, fieldConfig, value) {
+  if (value === null || value === undefined || value === '') return undefined;
+  const lists = [fieldConfig?.options, field?.choices];
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    const hit = list.find((o) => o && typeof o === 'object'
+      && o.value !== undefined && o.value !== null
+      && String(o.value) === String(value));
+    if (hit) return hit.label ?? String(hit.value);
+  }
+  return undefined;
+}
+
+/**
  * What kind of cell this column holds — 'number', 'date', 'datetime' or 'text'.
  * Read by the writers to decide whether to emit a typed cell; a `render_as`
  * that replaces the value with a rendering of its own always wins, because a
@@ -110,6 +134,8 @@ function _formatImages(raw, t) {
  * @param {function} opts.t          i18n `t(key, fallback)`; optional
  * @param {Array}  opts.relationOptions  options for a relationship column
  * @param {string} opts.empty        marker for an absent value
+ * @param {string} opts.locale       a display's locale for numbers; an export
+ *                                   passes none, so its numbers stay summable
  * @returns {string} never markup, never truncated
  */
 export function formatCellValue(field, value, opts = {}) {
@@ -128,6 +154,11 @@ export function formatCellValue(field, value, opts = {}) {
   if (typeof value === 'object') {
     return String(value.label || value.value || empty);
   }
+
+  // An enum (or a string rendered as a select) stores a value and shows a
+  // label; dev app 1's tables and exports printed `une_fois` and `invest`.
+  const label = optionLabel(field, fieldConfig, value);
+  if (label !== undefined) return String(label);
 
   const renderAs = fieldConfig?.render_as;
   const raw = typeof value === 'string' ? value.trim() : String(value);
@@ -157,6 +188,24 @@ export function formatCellValue(field, value, opts = {}) {
       return _tval(t, 'image-cell', 'Image');
     }
     return raw;
+  }
+
+  // A number is localised only when a DISPLAY asks (`opts.locale`): this module
+  // owns meaning and a display owns fitting, and an export must stay summable.
+  if (opts.locale && cellType(field, fieldConfig) === 'number') {
+    const n = typeof value === 'number' ? value : Number(raw);
+    if (raw !== '' && Number.isFinite(n)) {
+      const digits = renderAs === 'currency'
+        ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        : field?.field_type === 'integer'
+          ? { maximumFractionDigits: 0 }
+          : { minimumFractionDigits: 0, maximumFractionDigits: 2 };
+      try {
+        return n.toLocaleString(opts.locale, digits);
+      } catch {
+        return raw;
+      }
+    }
   }
 
   if (field?.field_type === 'boolean') {
@@ -197,6 +246,9 @@ export function cellValue(field, value, opts = {}) {
 
   if (opts.relationOptions) return asText(text === EMPTY ? '' : text);
   if (value === null || value === undefined || value === '') return asText('');
+
+  // A labelled option is a word, whatever type its stored value has.
+  if (optionLabel(field, opts.fieldConfig, value) !== undefined) return asText(text);
 
   const type = cellType(field, opts.fieldConfig);
 

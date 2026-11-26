@@ -17,6 +17,28 @@ import {
 } from 'react-icons/io5';
 import InteractionRowActions from '../InteractionRowActions';
 import { recordSelection } from './recordSelection';
+import { appLocale } from '../../tools/appLocale';
+
+// Month and day names come from Intl in the APPLICATION's locale (dev app 1, a
+// French agenda, read *Mon Tue Wed* and *November 2026*). `format()` stays for
+// the locale-free keys and day numbers only.
+const _intl = (locale, options, date) => {
+  try {
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, options).format(date);
+  }
+};
+
+// 2026-11-30 is a Monday; the grid starts its weeks on Monday.
+export const weekdayNames = (locale) =>
+  Array.from({ length: 7 }, (_, i) => _intl(locale, { weekday: 'short' }, new Date(2026, 10, 30 + i)));
+
+export const calendarTitle = (view, currentDate, days, locale) => (
+  view === 'month'
+    ? _intl(locale, { month: 'long', year: 'numeric' }, currentDate)
+    : `${_intl(locale, { day: '2-digit', month: 'short' }, days[0])} – ${_intl(locale, { day: '2-digit', month: 'short', year: 'numeric' }, days[6])}`
+);
 
 // -------------------------------------------------------------------
 // Helpers
@@ -250,13 +272,12 @@ const CalendarDisplay = ({
   };
   const goToday = () => setCurrentDate(new Date());
 
-  const headerLabel = view === 'month'
-    ? format(currentDate, 'MMMM yyyy')
-    : `${format(days[0], 'dd MMM')} – ${format(days[6], 'dd MMM yyyy')}`;
+  const locale = appLocale();
+  const headerLabel = calendarTitle(view, currentDate, days, locale);
 
   const today = new Date();
 
-  const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const DAY_NAMES = weekdayNames(locale);
 
   return (
     <div>

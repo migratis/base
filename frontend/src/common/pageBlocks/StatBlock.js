@@ -17,6 +17,7 @@
 // surface where nobody can tell the difference. `count` over nothing is
 // genuinely 0 and the backend sends 0; every other op over nothing sends null.
 import { formatNumber } from './formatNumber';
+import { appLocale } from '../tools/appLocale';
 
 const StatBlock = ({ aggregate, blockConfig = {}, t }) => {
   const tval = (key, fallback) => (t ? t(key, fallback) : fallback);
@@ -25,7 +26,7 @@ const StatBlock = ({ aggregate, blockConfig = {}, t }) => {
   return (
     <div className="page-block-stat">
       <span className="page-block-stat-value">
-        {known ? formatNumber(aggregate) : tval('page-stat-unknown', '—')}
+        {known ? formatNumber(aggregate, appLocale()) : tval('page-stat-unknown', '—')}
       </span>
       {known && blockConfig.unit
         ? <span className="page-block-stat-unit">{blockConfig.unit}</span>

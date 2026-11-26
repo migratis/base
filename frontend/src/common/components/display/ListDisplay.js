@@ -6,6 +6,7 @@ import InteractionRowActions from '../InteractionRowActions';
 import GeoValue from '../../fields/GeoValue';
 import { isGeoField } from '../../fields/geoSummary';
 import { formatCellValue } from '../../tools/export/values';
+import { appLocale } from '../../tools/appLocale';
 import { recordSelection } from './recordSelection';
 
 const ListDisplay = ({
@@ -34,17 +35,36 @@ const ListDisplay = ({
     return fieldsConfig[fieldName]?.label || fieldName;
   };
 
+  // The primary field follows the table's rule (`display_label_fields`, then
+  // the identifier names), so a row is named the same way in both displays.
+  const _PRIMARY_NAMES = ['name', 'label', 'title', 'code', 'reference', 'ref', 'number', 'slug'];
+  const displayLabelFields = config?.display_label_fields || [];
+  const isShown = (f) => fieldsConfig?.[f.name]?.visible !== false;
+
   const getPrimaryField = () => {
-    return entity.fields.find((f) =>
-      f.name === 'name' || f.name === 'title'
-    ) || entity.fields[0];
+    const shown = entity.fields.filter(isShown);
+    const byLabel = displayLabelFields
+      .map((name) => shown.find((f) => f.name === name))
+      .find(Boolean);
+    if (byLabel) return byLabel;
+    return shown.find((f) => {
+      const lower = (f.name || '').toLowerCase();
+      return _PRIMARY_NAMES.some((p) => lower === p || lower.endsWith('_' + p));
+    }) || shown[0] || entity.fields[0];
   };
 
   const primaryField = getPrimaryField();
 
+  // Dev app 1's *Offres* showed *Description* and *Position* — the first two
+  // by name — and never the price. A hidden field is never shown, and a
+  // paragraph of prose (`text`) ranks after the short values a one-line row
+  // has room for; the sort is stable, so the order within each group is kept.
   const getSecondaryFields = () => {
     return entity.fields
-      .filter((f) => f !== primaryField)
+      .filter((f) => f !== primaryField && isShown(f))
+      .map((f, index) => ({ f, index, prose: f.field_type === 'text' ? 1 : 0 }))
+      .sort((a, b) => a.prose - b.prose || a.index - b.index)
+      .map(({ f }) => f)
       .slice(0, config?.display_mode_options?.max_fields || 2);
   };
 
@@ -55,7 +75,7 @@ const ListDisplay = ({
   // MEANING is not the place to decide that.
   const formatValue = (field, value) => {
     const text = formatCellValue(field, value, {
-      fieldConfig: fieldsConfig?.[field.name], t,
+      fieldConfig: fieldsConfig?.[field.name], t, locale: appLocale(),
     });
     return text.length > 40 ? `${text.substring(0, 40)}...` : text;
   };

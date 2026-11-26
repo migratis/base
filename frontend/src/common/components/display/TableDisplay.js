@@ -7,6 +7,7 @@ import InteractionRowActions from '../InteractionRowActions';
 import GeoValue from '../../fields/GeoValue';
 import { isGeoField } from '../../fields/geoSummary';
 import { formatCellValue, relationLabels, EMPTY } from '../../tools/export/values';
+import { appLocale } from '../../tools/appLocale';
 import { recordSelection } from './recordSelection';
 
 const TableDisplay = ({
@@ -77,7 +78,7 @@ const TableDisplay = ({
   // this table, the other row displays and the export cannot drift into
   // separate opinions about the same stored value.
   const formatValue = (field, value) =>
-    formatCellValue(field, value, { fieldConfig: fieldsConfig[field.name], t });
+    formatCellValue(field, value, { fieldConfig: fieldsConfig[field.name], t, locale: appLocale() });
 
   const _isHexColor = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim());
 
