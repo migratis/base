@@ -1,4 +1,4 @@
-"""The run log (SCOPE_calculated_tables.md §6.5, D9).
+"""The run log (SCOPE_calculated_tables.md@753d52c §6.5, D9).
 
 One table, in this module, used by both hosts — the design sandbox and every
 generated application — rather than a generator table for one and a module

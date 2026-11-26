@@ -1,4 +1,4 @@
-"""Calculated values and, later, calculated tables (SCOPE_calculated_tables.md).
+"""Calculated values and, later, calculated tables (SCOPE_calculated_tables.md@753d52c).
 
 The runtime half of the feature, and deliberately the smaller one: every
 declaration lives in `generator`, and this module must never import it. It is

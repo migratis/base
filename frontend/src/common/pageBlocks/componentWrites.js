@@ -1,5 +1,5 @@
 // What a custom page block may write, and how
-// (SCOPE_artifact_reference.md §4.7, D12 accepted).
+// (SCOPE_artifact_reference.md@b8b5681 §4.7, D12 accepted).
 //
 // A block declares the entities it `writes`; it is handed three writers that
 // post THE SAME create / update request the entity's own form posts — so the

@@ -1,5 +1,5 @@
 /**
- * The strip on a calculated table's tab (SCOPE_calculated_tables.md §6.6).
+ * The strip on a calculated table's tab (SCOPE_calculated_tables.md@753d52c §6.6).
  *
  *   Calculated table · Projection · Calculated 14/10/2026 10:32 · 36 rows ·
  *   Inputs changed since — Recalculate

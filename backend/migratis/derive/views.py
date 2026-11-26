@@ -1,4 +1,4 @@
-"""The calculated tables' endpoints in a generated application (SCOPE_calculated_tables.md §9).
+"""The calculated tables' endpoints in a generated application (SCOPE_calculated_tables.md@753d52c §9).
 
 Mounted at `/derive` when the module is installed. The gate is the module's own
 (`host.can_run`: the anchor's write floor, or anchorless, the target's), and so is

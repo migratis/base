@@ -1,5 +1,5 @@
 // An application's theme, as the custom properties the shared stylesheet reads
-// (SCOPE_artifact_reference.md §4.5). The sandbox sets them on the application
+// (SCOPE_artifact_reference.md@b8b5681 §4.5). The sandbox sets them on the application
 // region only — its chrome stays Migratis' — and a generated application sets
 // them on <html> from the installer's `moduleTheme`. Both call THIS file
 // (mirrored into base), so the preview and the shipped page cannot disagree.

@@ -1,4 +1,4 @@
-"""The recalculation queue (SCOPE_calculated_tables.md §6.3, §6.4).
+"""The recalculation queue (SCOPE_calculated_tables.md@753d52c §6.3, §6.4).
 
 One queue, both hosts. A committed write calls `note` with the recalculations
 it calls for; they run once the transaction commits (`transaction.on_commit`),

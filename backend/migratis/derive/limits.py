@@ -1,4 +1,4 @@
-"""The ceilings a run is held to (SCOPE_calculated_tables.md §6.5).
+"""The ceilings a run is held to (SCOPE_calculated_tables.md@753d52c §6.5).
 
 A run is refused whole when it would cross one — never truncated, because a
 calculated table holding the first 5 000 of 40 000 rows looks complete. Every

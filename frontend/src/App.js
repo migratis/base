@@ -14,7 +14,7 @@ import { applyTheme } from './common/tools/theme';
 
 const moduleRoutes = moduleRegistry.moduleRoutes || [];
 const moduleHome = moduleRegistry.moduleHome || '';
-// The installed application's theme (SCOPE_artifact_reference.md §4.5): the
+// The installed application's theme (SCOPE_artifact_reference.md@b8b5681 §4.5): the
 // last installed module that declares one, `{}` otherwise. Applied to <html>
 // through the same helper the sandbox uses on its application region.
 const moduleTheme = moduleRegistry.moduleTheme || {};

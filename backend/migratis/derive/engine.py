@@ -1,4 +1,4 @@
-"""The calculated-tables engine (SCOPE_calculated_tables.md §5, §6.5, phase P1).
+"""The calculated-tables engine (SCOPE_calculated_tables.md@753d52c §5, §6.5, phase P1).
 
 A **transform** is a declaration: typed input slots, typed params, typed output
 columns, an output key and a small DAG of steps. This module checks one (the

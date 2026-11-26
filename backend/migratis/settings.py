@@ -376,7 +376,7 @@ DATASOURCE_DAILY_PER_APPLICATION = int(
     env('DATASOURCE_DAILY_PER_APPLICATION', default='2000'))
 DATASOURCE_BREAKER_SECONDS = int(env('DATASOURCE_BREAKER_SECONDS', default='300'))
 
-# Calculated tables (SCOPE_calculated_tables.md §6.5). A run past a ceiling is
+# Calculated tables (SCOPE_calculated_tables.md@753d52c §6.5). A run past a ceiling is
 # refused whole, never truncated. DERIVE_DECLARATIONS is extended by each
 # installed module's settings patch (its derivations.json).
 DERIVE_DECLARATIONS = []

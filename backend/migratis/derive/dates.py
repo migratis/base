@@ -1,4 +1,4 @@
-"""Calendar arithmetic for `migratis.derive` (SCOPE_calculated_tables.md §5.2).
+"""Calendar arithmetic for `migratis.derive` (SCOPE_calculated_tables.md@753d52c §5.2).
 
 Pure and dependency-free, like the rest of the engine. One rule matters more
 than the others: **months are anchored, never chained.** Occurrence *k* of a

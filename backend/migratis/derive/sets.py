@@ -1,4 +1,4 @@
-"""What a calculated set IS, for both hosts (SCOPE_calculated_tables.md §4.3, §6.2).
+"""What a calculated set IS, for both hosts (SCOPE_calculated_tables.md@753d52c §4.3, §6.2).
 
 Pure. The design sandbox (`generator/sandbox/derive_host.py`) and every
 generated application (`derive/runner.py`) read and write rows in different

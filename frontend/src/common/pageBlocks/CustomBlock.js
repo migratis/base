@@ -9,7 +9,7 @@
 //    related, createRecord, updateRecord, createRecords}
 //
 // and nothing else, because nothing else is spread here. The last four are
-// SCOPE_artifact_reference.md §4.7: `related` holds the rows of the entities
+// SCOPE_artifact_reference.md@b8b5681 §4.7: `related` holds the rows of the entities
 // the block declared it reads, and the writers exist only when it declared
 // what it writes (`componentWrites.js`). `static_lint` refuses
 // a component that reaches past it; this is what makes that refusal true rather

@@ -1,4 +1,4 @@
-"""Calculated tables in a GENERATED application (SCOPE_calculated_tables.md §9, P5).
+"""Calculated tables in a GENERATED application (SCOPE_calculated_tables.md@753d52c §9, P5).
 
 The generated application has no `Derivation` table — every declaration lives
 in `generator`, and this module must never import it. So the declarations

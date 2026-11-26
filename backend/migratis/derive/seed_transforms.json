@@ -1,5 +1,5 @@
 {
-  "_doc": "The seed transforms of SCOPE_calculated_tables.md §5.3. Data, not code: each is a declaration the engine's gate checks and its examples are the engine's test suite (P1). P3 publishes them to the local catalog.",
+  "_doc": "The seed transforms of SCOPE_calculated_tables.md@753d52c §5.3. Data, not code: each is a declaration the engine's gate checks and its examples are the engine's test suite (P1). P3 publishes them to the local catalog.",
   "transforms": [
     {
       "slug": "recurring_projection",

@@ -100,7 +100,7 @@ _FRAMEWORK_ROUTERS = [
     # an application that declared a source got a form with no lookup button and
     # a backend with no endpoint behind it.
     ('datasource',   'datasource_router',   'migratis.datasource.views',   '/datasource/'),
-    # Calculated tables: Recalculate and the strip's status (SCOPE_calculated_tables.md §9).
+    # Calculated tables: Recalculate and the strip's status (SCOPE_calculated_tables.md@753d52c §9).
     ('derive',       'derive_router',       'migratis.derive.views',       '/derive/'),
 ]
 
@@ -296,7 +296,7 @@ def _rebuild_registry(backend_root: Path, frontend_root: Path):
     # RESOLVED (last installed wins) rather than silently dropped, which is the
     # same failure as a declaration accepted and ignored.
     home_claims = []   # [{"module", "path", "label", "at"}, ...]
-    # An application's theme (SCOPE_artifact_reference.md §4.5, D8): one shell,
+    # An application's theme (SCOPE_artifact_reference.md@b8b5681 §4.5, D8): one shell,
     # one theme — the most recently installed module that declares one wins,
     # and the others are named so the install response can say so.
     theme_claims = []  # [{"module", "theme", "at"}, ...]
@@ -2005,7 +2005,7 @@ def _datasource_key_notice(backend_root: Path, manifest: dict = None) -> dict:
 
 
 def _derivation_schedule_notice(manifest: dict = None) -> dict:
-    """The crontab trap, said out loud (SCOPE_calculated_tables.md §9).
+    """The crontab trap, said out loud (SCOPE_calculated_tables.md@753d52c §9).
 
     `manage.py crontab add` runs once, at container boot. A module that brings a
     scheduled calculated table appends to CRONJOBS through its settings patch,

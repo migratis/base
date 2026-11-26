@@ -1,4 +1,4 @@
-"""The expression language (SCOPE_calculated_tables.md §5.2, phase P0).
+"""The expression language (SCOPE_calculated_tables.md@753d52c §5.2, phase P0).
 
 Closed, typed, parsed once into a tree and evaluated by a tree-walker — never
 `eval`, no attribute access, no loops, no user-defined functions, capped in size
