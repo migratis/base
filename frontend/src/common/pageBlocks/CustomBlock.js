@@ -5,9 +5,13 @@
 // spec* that is `undefined` at runtime — and two of three crashed on first
 // render. A page block receives exactly:
 //
-//   {records, aggregate, pageContext, blockConfig, t, viewAs, onSelectRecord}
+//   {records, aggregate, pageContext, blockConfig, t, viewAs, onSelectRecord,
+//    related, createRecord, updateRecord, createRecords}
 //
-// and nothing else, because nothing else is spread here. `static_lint` refuses
+// and nothing else, because nothing else is spread here. The last four are
+// SCOPE_artifact_reference.md §4.7: `related` holds the rows of the entities
+// the block declared it reads, and the writers exist only when it declared
+// what it writes (`componentWrites.js`). `static_lint` refuses
 // a component that reaches past it; this is what makes that refusal true rather
 // than merely stated.
 //
@@ -20,7 +24,7 @@
 
 const CustomBlock = ({
   Component, records, aggregate, pageContext, blockConfig, t, viewAs,
-  onSelectRecord,
+  onSelectRecord, related, createRecord, updateRecord, createRecords,
 }) => {
   const tval = (key, fallback) => (t ? t(key, fallback) : fallback);
 
@@ -45,6 +49,10 @@ const CustomBlock = ({
       t={t}
       viewAs={viewAs}
       onSelectRecord={onSelectRecord}
+      related={related && typeof related === 'object' ? related : {}}
+      createRecord={createRecord}
+      updateRecord={updateRecord}
+      createRecords={createRecords}
     />
   );
 };
