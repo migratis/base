@@ -115,6 +115,16 @@ $content-padding:     24px;
 
   // Semantic
   --color-primary:        #{$color-primary};
+  // The primary as an `r, g, b` triplet, for the translucent tints
+  // (`rgba(var(--color-primary-rgb), .15)`) — a theme sets both
+  // (SCOPE_artifact_reference.md §4.5).
+  --color-primary-rgb:    #{red($color-primary)}, #{green($color-primary)}, #{blue($color-primary)};
+  // What a primary ACTION button wears. Migratis' own buttons are ink, not
+  // accent; an application theme points both at its primary.
+  --color-action:         #{$color-dark};
+  --color-on-action:      #{$color-light};
+  --color-warning:        #ffc107;
+  --color-danger:         #dc3545;
   --color-secondary:      #{$color-secondary};
   --color-accent:         #{$color-accent};
   --color-success:        #{$color-success};
@@ -146,7 +156,9 @@ $content-padding:     24px;
   --shadow-lg:            #{$shadow-lg};
   --shadow-xl:            #{$shadow-xl};
 
-  // Typography
+  // Typography — runtime, so an application theme can swap the stacks.
+  --font-stack-body:      #{$font-stack-body};
+  --font-stack-heading:   #{$font-stack-heading};
   --font-stack-code:      #{$font-stack-code};
 
   // Transitions

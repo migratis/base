@@ -116,7 +116,7 @@
 
   .migratis-modal-title {
     flex: 1;
-    font-family: $font-stack-heading;
+    font-family: var(--font-stack-heading);
     font-size: 0.95rem;
     font-weight: 600;
     margin: 0;
@@ -182,7 +182,7 @@
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15);
+      box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
     }
   }
 }
@@ -311,7 +311,7 @@
   margin-bottom: 0;
   font-size: 0.9375rem;
   --bs-table-striped-bg: rgba(20, 20, 19, 0.02);
-  --bs-table-hover-bg: rgba(217, 119, 87, 0.06);
+  --bs-table-hover-bg: rgba(var(--color-primary-rgb), 0.06);
 
   > thead > tr > th {
     padding: 12px 16px;
@@ -380,7 +380,7 @@
   --bs-pagination-hover-border-color: var(--color-border);
   --bs-pagination-active-bg: var(--color-dark);
   --bs-pagination-active-border-color: var(--color-dark);
-  --bs-pagination-focus-box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15);
+  --bs-pagination-focus-box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
   --bs-pagination-padding-x: 12px;
   --bs-pagination-padding-y: 5px;
   --bs-pagination-font-size: 0.875rem;
@@ -422,7 +422,7 @@
 .col-head {
   padding: 12px 16px;
   font-weight: 600;
-  font-family: $font-stack-heading;
+  font-family: var(--font-stack-heading);
   color: var(--color-text-dark);
   background-color: var(--color-light-gray);
 }
@@ -536,7 +536,7 @@
   margin-bottom: 16px;
 
   .accordion-button {
-    font-family: $font-stack-heading;
+    font-family: var(--font-stack-heading);
     font-weight: 500;
 
     &:not(.collapsed) {
@@ -559,7 +559,7 @@
   padding: 12px 16px;
   margin: 16px 0;
   border-radius: var(--border-radius);
-  font-family: $font-stack-heading;
+  font-family: var(--font-stack-heading);
   font-weight: 500;
 }
 
@@ -715,7 +715,7 @@
   }
 
   .toast-error {
-    border-left: 4px solid #dc3545;
+    border-left: 4px solid var(--color-danger);
   }
 
   .toast-warning {
@@ -743,7 +743,7 @@
     color: var(--color-light);
     border-bottom: none;
     padding: 12px 16px;
-    font-family: $font-stack-heading;
+    font-family: var(--font-stack-heading);
     font-weight: 500;
   }
 

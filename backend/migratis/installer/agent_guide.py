@@ -89,7 +89,11 @@ UPGRADES = {
 
 RESPONSES = {
     "200": "Applied. Read migrate_deferred / restart_required and act per step 2; "
-           "read routing_service_required and act per step 4.",
+           "read routing_service_required and act per step 4. "
+           "module_home_route and module_theme say which installed application "
+           "now answers / and whose colours the shell wears — one each per "
+           "deployment, the last installed wins; relay the message to your "
+           "principal when it names an application that lost.",
     "422": "The package failed pre-flight Python compile validation. Fix the "
            "generation; do not retry the same bytes.",
     "409": "(upgrade-package) destructive changes pending — resend with confirm.",

@@ -296,6 +296,10 @@ def _rebuild_registry(backend_root: Path, frontend_root: Path):
     # RESOLVED (last installed wins) rather than silently dropped, which is the
     # same failure as a declaration accepted and ignored.
     home_claims = []   # [{"module", "path", "label", "at"}, ...]
+    # An application's theme (SCOPE_artifact_reference.md §4.5, D8): one shell,
+    # one theme — the most recently installed module that declares one wins,
+    # and the others are named so the install response can say so.
+    theme_claims = []  # [{"module", "theme", "at"}, ...]
 
     patches_dir = _patches_dir(backend_root)
     for additions_file in sorted(patches_dir.glob('*_additions.json')):
@@ -323,6 +327,10 @@ def _rebuild_registry(backend_root: Path, frontend_root: Path):
             m = route_re.search(route)
             if m:
                 all_routes.append((m.group(1), rename.get(m.group(2), m.group(2))))
+
+        if isinstance(additions.get('theme'), dict) and additions['theme']:
+            theme_claims.append({'module': module, 'theme': additions['theme'],
+                                 'at': additions_file.stat().st_mtime})
 
         for item in additions.get('menu_items', []):
             if item.get('is_home'):
@@ -399,12 +407,22 @@ def _rebuild_registry(backend_root: Path, frontend_root: Path):
     lines.append(f"export const moduleHome = {json.dumps(home['path'] if home else '')};")
     lines.append('')
 
+    # The theme the shell applies to <html> (common/tools/theme.js). `{}` when
+    # no installed module declares one, so the framework keeps its own look.
+    theme = sorted(theme_claims, key=lambda c: c['at'])[-1] if theme_claims else None
+    lines.append(f"export const moduleTheme = {json.dumps(theme['theme'] if theme else {}, indent=2)};")
+    lines.append('')
+
     registry_path.write_text('\n'.join(lines))
     return {
         'path':      home['path'] if home else '',
         'module':    home['module'] if home else '',
         'label':     home['label'] if home else '',
         'displaced': [c for c in home_claims if c is not home],
+        'theme': {
+            'module':    theme['module'] if theme else '',
+            'displaced': [c['module'] for c in theme_claims if c is not theme],
+        },
     }
 
 
@@ -1411,10 +1429,11 @@ def _apply_upgrade(zip_bytes: bytes, backend_root: Path, confirm: bool) -> dict:
             (patches_dir / f'{module}.py').write_text(filtered)
 
         _write_language_patch(backend_root)
+        home = None
         if frontend_ok:
             _sync_frontend_flags(backend_root, frontend_root)
             _sync_frontend_language(backend_root, frontend_root)
-            _rebuild_registry(backend_root, frontend_root)
+            home = _rebuild_registry(backend_root, frontend_root)
 
         # ── 4b. Defer the seed to InstallerConfig.ready() ──────────────────
         # An upgrade brings new words with it — entity and field labels, and
@@ -1501,6 +1520,7 @@ def _apply_upgrade(zip_bytes: bytes, backend_root: Path, confirm: bool) -> dict:
         **_datasource_key_notice(backend_root, manifest),
         **_derivation_schedule_notice(manifest),
         **_home_route_notice(home, module),
+        **_theme_notice(home, module),
     }
 
 
@@ -1726,6 +1746,11 @@ def _apply_package(zip_bytes: bytes, config: dict = None) -> dict:
         **_routing_service_notice(backend_root, manifest),
         **_datasource_key_notice(backend_root, manifest),
         **_derivation_schedule_notice(manifest),
+        # The landing route and the theme the registry rebuild resolved. The
+        # home notice used to be read only by the upgrade path, which never
+        # assigned `home` — a NameError on every upgrade, and silence here.
+        **_home_route_notice(home, module),
+        **_theme_notice(home, module),
     }
 
 
@@ -2002,6 +2027,27 @@ def _derivation_schedule_notice(manifest: dict = None) -> dict:
             'steps': ['Restart the backend container (it re-runs `manage.py crontab add`).'],
         }
     }
+
+
+def _theme_notice(registry: dict = None, module: str = '') -> dict:
+    """Say whose theme the shell now wears (D8 — one per deployment, last
+    installed wins, reported). Silent when the module just installed neither
+    took the theme nor lost it."""
+    theme = (registry or {}).get('theme') or {}
+    winner = theme.get('module') or ''
+    displaced = theme.get('displaced') or []
+    if not winner or (winner != module and module not in displaced):
+        return {}
+    if winner == module:
+        message = f"This deployment now wears the {module} application's theme."
+        if displaced:
+            message += (' The most recently installed application wins, so '
+                        + ', '.join(displaced) + " keeps its pages but not its colours.")
+    else:
+        message = (f"The {module} application declares a theme, but {winner} was "
+                   f"installed after it and its theme is the one applied.")
+    return {'module_theme': {'reason': 'module-theme', 'message': message,
+                             'module': winner, 'displaced': displaced}}
 
 
 def _home_route_notice(home: dict = None, module: str = '') -> dict:

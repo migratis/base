@@ -10,9 +10,14 @@ import { SUPPORT, SUBSCRIPTION, USER, COOKIE, CONTACT } from './settings';
 // `CI=true npm run build` on a missing named export rather than simply keeping
 // its own Home page.
 import * as moduleRegistry from './module_registry';
+import { applyTheme } from './common/tools/theme';
 
 const moduleRoutes = moduleRegistry.moduleRoutes || [];
 const moduleHome = moduleRegistry.moduleHome || '';
+// The installed application's theme (SCOPE_artifact_reference.md §4.5): the
+// last installed module that declares one, `{}` otherwise. Applied to <html>
+// through the same helper the sandbox uses on its application region.
+const moduleTheme = moduleRegistry.moduleTheme || {};
 
 const Home = lazyWithRetry(() => import('./common/components/Home'));
 const Message = lazyWithRetry(() => import('./common/components/Message'));
@@ -41,6 +46,7 @@ const InstallerPage = lazyWithRetry(() => import('./installer/components/Install
 
 
 const App = () => {
+  useEffect(() => applyTheme(document.documentElement, moduleTheme), []);
 
   const location = useLocation();
   useEffect(() => {

@@ -86,7 +86,7 @@ label {
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15);
+      box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
     }
 
     &:disabled {
@@ -97,7 +97,7 @@ label {
 
     &.is-invalid,
     &.onError {
-      border-color: #dc3545;
+      border-color: var(--color-danger);
 
       &:focus {
         box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
@@ -208,7 +208,7 @@ label {
 }
 
 .migratis-is-invalid {
-  border-color: #dc3545;
+  border-color: var(--color-danger);
   border-radius: 4px;
   border-style: solid;
   border-width: 1px;
@@ -232,7 +232,7 @@ label {
 
   &:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.15);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.15);
   }
 }
 
@@ -298,4 +298,32 @@ input[type='number'].no-spinner {
     -webkit-appearance: none;
     margin: 0;
   }
+}
+
+// The theme editor (SCOPE_artifact_reference.md §4.5): colour swatches in a
+// grid, and a preview drawn with the theme's own variables.
+.theme-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px 16px;
+
+  // `.migratis-field input:not(…):not(…):not(…)` outranks any reasonable
+  // selector and would stretch the swatch into a text box; the size is pinned.
+  .migratis-field & input[type=color],
+  & input[type=color] {
+    flex: 0 0 36px;
+    width: 36px !important;
+    min-width: 36px;
+    height: 28px !important;
+    padding: 2px !important;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    background: none;
+    cursor: pointer;
+  }
+}
+
+.theme-preview {
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
 }

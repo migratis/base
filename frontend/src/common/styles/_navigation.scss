@@ -73,7 +73,7 @@
 
   .sidebar-header-title {
     display: none;
-    font-family: $font-stack-heading;
+    font-family: var(--font-stack-heading);
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--color-light);
@@ -451,7 +451,7 @@
     white-space: nowrap;
 
     &--low   { color: var(--color-orange); }
-    &--empty { color: #dc3545; }
+    &--empty { color: var(--color-danger); }
   }
 }
 
