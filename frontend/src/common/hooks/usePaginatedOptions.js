@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import CommonService from '../services/common.service';
 import { ITEMS_PER_PAGE as pageSize } from '../../settings';
 
@@ -34,6 +34,8 @@ export default function usePaginatedOptions({
   const [currentPage, setCurrentPage] = useState(1);
   const [currentTerm, setCurrentTerm] = useState('');
   const [hasMore, setHasMore]       = useState(true);
+  // The term the options were last asked for.
+  const requestedTerm = useRef('');
 
   // Serialise extraParams so useEffect dependency comparison works
   const extraKey = JSON.stringify(extraParams);
@@ -74,6 +76,7 @@ export default function usePaginatedOptions({
     }
     setCurrentPage(1);
     setCurrentTerm('');
+    requestedTerm.current = '';
     fetchPage(1, '', true);
   }, [enabled, extraKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -92,6 +95,16 @@ export default function usePaginatedOptions({
     fetchPage(1, term, true);
   }, 350), [fetchPage]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // react-select also reports an empty input when the select blurs or its menu
+  // closes. Searching it each time looped next to a mounted LoaderIndicator:
+  // the request showed the spinner, which blurred the select, which searched
+  // again. Only a new term is searched.
+  const searchTerm = useCallback((term) => {
+    if (term === requestedTerm.current) return;
+    requestedTerm.current = term;
+    handleInputChange(term);
+  }, [handleInputChange]);
+
   const handleMenuScrollToBottom = useCallback(() => {
     if (isLoading || !hasMore) return;
     const nextPage = currentPage + 1;
@@ -103,13 +116,14 @@ export default function usePaginatedOptions({
     setOptions([]);
     setCurrentPage(1);
     setCurrentTerm('');
+    requestedTerm.current = '';
     setHasMore(true);
   }, []);
 
   return {
     options,
     isLoading,
-    onInputChange:        handleInputChange,
+    onInputChange:        searchTerm,
     onMenuScrollToBottom: handleMenuScrollToBottom,
     reset,
   };

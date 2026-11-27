@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import SelectField from "./SelectField";
 import CommonService from "../services/common.service";
 import { ITEMS_PER_PAGE as pageSize } from "../../settings";
@@ -45,6 +45,8 @@ export default function PaginatedEntitySelectField ({
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentTerm, setCurrentTerm] = useState("");
+  // The term the options were last asked for.
+  const requestedTerm = useRef("");
   
   // Serialise extraParams so the effect dependency comparison is stable.
   const extraKey = JSON.stringify(extraParams);
@@ -89,9 +91,21 @@ export default function PaginatedEntitySelectField ({
     fetchEntities(1, term);
   };
   
-  const debouncedInputChange = useMemo(() => {
-    debounceSearch(handleInputChange, 350);// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // An arrow with a body returned nothing here, so the field had no search at
+  // all: typing only filtered the page already loaded.
+  const debouncedInputChange = useMemo(
+    () => debounceSearch(handleInputChange, 350),
+    []// eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  // react-select also reports an empty input when the field blurs or its menu
+  // closes: only a new term is searched, the full list coming back once after
+  // a search.
+  const searchTerm = (term) => {
+    if (term === requestedTerm.current) return;
+    requestedTerm.current = term;
+    debouncedInputChange(term);
+  };
 
   const handleMenuScrollToBottom = () => { 
     if (loading || !hasMore) return; 
@@ -102,6 +116,7 @@ export default function PaginatedEntitySelectField ({
   useEffect(() => {
     setCurrentPage(1);
     setCurrentTerm("");
+    requestedTerm.current = "";
     setOptions([]);
     fetchEntities(1, "");
   }, [extraKey]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -123,7 +138,7 @@ export default function PaginatedEntitySelectField ({
         options={options}
         isMulti={isMulti}
         inputClass={inputClass}
-        onInputChange={debouncedInputChange}
+        onInputChange={searchTerm}
         onMenuScrollToBottom={handleMenuScrollToBottom}
         menuShouldScrollIntoView={false}
         isLoading={loading}

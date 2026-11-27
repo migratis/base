@@ -12,10 +12,16 @@ export const LoaderIndicator = props => {
 
     return (
       (promiseInProgress || props.always) &&
+      // A spinner never takes the focus: the field being edited would blur, and a
+      // select whose blur reloads its options would show the spinner again,
+      // endlessly (SimpleProjection's sale form, 2026-10-26).
       <Modal
         show={true}
         size="lg"
         backdrop={false}
+        autoFocus={false}
+        enforceFocus={false}
+        restoreFocus={false}
         dialogClassName="loader-modal"
         centered
       >
