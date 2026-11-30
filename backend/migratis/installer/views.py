@@ -351,6 +351,10 @@ def _rebuild_registry(backend_root: Path, frontend_root: Path):
                 # maps it to a react-icon, falling back to grid when absent.
                 'icon':          item.get('icon', ''),
                 'module':        module,
+                # SCOPE_application_menu.md §5 — the heading this entry sits
+                # under, or None. An additions file written before groups
+                # existed has none and renders flat, as it always did.
+                'group':         item.get('group') or None,
             })
 
         # Role ladder from the module's manifest — same derivation as the
@@ -389,11 +393,10 @@ def _rebuild_registry(backend_root: Path, frontend_root: Path):
     lines.append(f"export const moduleRoutes = [{f'{chr(10)}  {routes_js},{chr(10)}' if routes_js else ''}];")
     lines.append('')
 
+    # JSON-encoded, not interpolated: a label is the owner's own words, and a
+    # quote in one ("Cours d'été") used to end the string literal mid-word.
     menu_js = ',\n  '.join(
-        f'{{ label: "{item["label"]}", path: "{item["path"]}", '
-        f'min_list_role: "{item["min_list_role"]}", icon: "{item["icon"]}", '
-        f'module: "{item["module"]}" }}'
-        for item in all_menu
+        json.dumps(item, ensure_ascii=False) for item in all_menu
     ) if all_menu else ''
     lines.append(f"export const moduleMenuItems = [{f'{chr(10)}  {menu_js},{chr(10)}' if menu_js else ''}];")
     lines.append('')

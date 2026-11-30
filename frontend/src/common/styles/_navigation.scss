@@ -584,3 +584,107 @@ body.mobile-sidebar-open {
     left: 16px;
   }
 }
+
+// ── Application menu (common/components/AppMenu.js) ──────────────────────────
+// SCOPE_application_menu.md §3. One renderer for the sandbox rail and every
+// generated application's sidebar; it borrows `.sidebar-item` so an entry looks
+// exactly like the shell's own.
+.app-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-menu .sidebar-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+}
+
+.app-menu .app-menu-nested {
+  padding-left: 28px;
+}
+
+.app-menu-group-header {
+  .sidebar-label {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  .app-menu-chevron svg {
+    width: 14px;
+    height: 14px;
+    opacity: 0.6;
+  }
+}
+
+// The sandbox draws the menu as a rail beside the content rather than the
+// shell's fixed sidebar (the sandbox is a public route with its own top bar),
+// so labels are always shown.
+.sandbox-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sandbox-menu-rail {
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
+  position: sticky;
+  top: 56px;
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--color-dark);
+  border-radius: var(--radius-md, 8px);
+  padding: 8px 0;
+
+  .sidebar-label {
+    opacity: 1;
+    transform: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.sandbox-menu-toggle {
+  display: none;
+}
+
+.sandbox-layout-content {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .sandbox-layout {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sandbox-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sandbox-menu-rail {
+    position: static;
+    width: 100%;
+    flex-basis: auto;
+    max-height: none;
+    display: none;
+
+    &.open {
+      display: block;
+    }
+  }
+}
+
+.app-menu-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+}
+

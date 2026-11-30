@@ -1,46 +1,27 @@
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  IoGridOutline as GridIcon,
-  IoListOutline as ListIcon,
-  IoPeopleOutline as PeopleIcon,
-  IoCalendarOutline as CalendarIcon,
-  IoMapOutline as MapIcon,
-  IoCartOutline as CartIcon,
-  IoDocumentTextOutline as DocumentIcon,
-} from 'react-icons/io5';
 import { moduleMenuItems, moduleRoles } from '../module_registry';
 import { isMenuItemVisible } from '../common/tools/moduleRoles';
-
-// The manifest names an icon; the shell decides what that looks like. An
-// unknown name falls back rather than rendering an empty box — a menu entry
-// with no icon is still a working menu entry.
-const ICONS = {
-  grid: GridIcon,
-  list: ListIcon,
-  people: PeopleIcon,
-  calendar: CalendarIcon,
-  map: MapIcon,
-  cart: CartIcon,
-  document: DocumentIcon,
-};
+import { AppMenu, groupItems } from '../common/components/AppMenu';
 
 /**
  * The installed applications' own navigation.
  *
- * `module_registry.js` is rebuilt by the installer and has always exported
- * `moduleMenuItems` (label, path, icon, module, min_list_role) alongside
- * `moduleRoles`; `common/tools/moduleRoles.js` has always exported
- * `isMenuItemVisible` to filter one against the other. Nothing imported
- * either, so an installed application appeared in the router and nowhere in
- * the sidebar — reachable only by typing its URL.
+ * `module_registry.js` is rebuilt by the installer and exports
+ * `moduleMenuItems` (label, path, icon, module, min_list_role, and — since
+ * SCOPE_application_menu.md — an optional `group: {label, icon}`) alongside
+ * `moduleRoles`. This filters them by the viewer's role and hands them to
+ * `common/components/AppMenu`, **the same component the Migratis sandbox draws
+ * its menu rail with**, so the preview and the shipped menu cannot disagree
+ * about order, grouping or icons. A group whose every entry the viewer may not
+ * list disappears with them.
  *
- * This is the consumer. It lives outside `common/` on purpose: `common/` is
- * mirrored verbatim from the migratis repo, which has no installed modules and
- * no `module_registry.js` to read, so the shared shell cannot be the thing that
+ * It lives outside `common/` on purpose: `common/` is mirrored verbatim from
+ * the migratis repo, which has no installed modules and no
+ * `module_registry.js` to read, so the shared shell cannot be the thing that
  * imports one.
  *
- * The label is the entity name the manifest carries. `t(label, label)` is the
+ * The label is the one the manifest carries. `t(label, label)` is the
  * generated list components' own idiom: translated when the app's namespace
  * seeds that key, the plain name when it does not — never a raw i18n slug.
  */
@@ -48,28 +29,33 @@ export const InstalledMenu = ({ onMobileClose }) => {
   const namespaces = [...new Set(moduleMenuItems.map((item) => item.module))];
   const { t } = useTranslation(namespaces.length ? namespaces : 'layout');
 
-  const visible = moduleMenuItems.filter((item) => isMenuItemVisible(item, moduleRoles));
+  const visible = moduleMenuItems
+    .filter((item) => isMenuItemVisible(item, moduleRoles))
+    .map((item) => ({ ...item, key: item.path }));
   if (!visible.length) return null;
 
+  // Group labels are the owner's words too; translate them in the namespace of
+  // the module that declared them.
+  const translate = (module) => (label) => t(`${module}:${label}`, label);
+  const tree = groupItems(visible).map((entry) => ({
+    ...entry,
+    label: translate(entry.module)(entry.label),
+    children: entry.children?.map((c) => ({ ...c, label: translate(c.module)(c.label) })),
+  }));
+
   return (
-    <>
-      {visible.map((item) => {
-        const Icon = ICONS[item.icon] || GridIcon;
-        return (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) => `sidebar-item ${isActive ? 'active' : ''}`}
-            onClick={onMobileClose}
-          >
-            <Icon />
-            <span className="sidebar-label">
-              {t(`${item.module}:${item.label}`, item.label)}
-            </span>
-          </NavLink>
-        );
-      })}
-    </>
+    <AppMenu
+      items={tree}
+      renderLink={(item, className, content) => (
+        <NavLink
+          to={item.path}
+          className={({ isActive }) => `${className}${isActive ? ' active' : ''}`}
+          onClick={onMobileClose}
+        >
+          {content}
+        </NavLink>
+      )}
+    />
   );
 };
 
