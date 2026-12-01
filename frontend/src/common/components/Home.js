@@ -177,7 +177,7 @@ const CHAPTERS = [
     title: 'Bring Your Own AI Agent',
     desc: 'Everything the platform does is also a token-authenticated API. Point your own AI agent at it: the agent reads the live guide, declares the schema, workflow, and screens, and corrects itself against machine-readable rejections — no Migratis AI call ever fires on this lane.',
     features: [
-      'Token-authenticated API, with an MCP wrapper',
+      'Token-authenticated REST API',
       'Self-describing guide, schema, and vocabulary',
       'Machine-readable rejections to self-correct against',
       'Your agent builds the sandbox — only you approve it',
